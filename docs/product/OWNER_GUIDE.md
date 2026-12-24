@@ -12,6 +12,19 @@ Vidha is a contingency relay for one adult Owner. It keeps each handoff in a rec
 - No file is uploaded, scanned by a malware engine, encrypted, persisted, or sent.
 - Timeline rehearsal stops at **Concern**. Nothing in this build can authorize Release.
 
+## Try a Check-in without adding files
+
+Start in **Overview** with the two demo Envelopes and a new Draft. Use one tab and only the supplied synthetic data. Authentication is simulated. Nothing is sent.
+
+1. Choose **Review rehearsal**. Check the Recipients, timeline and test notice on the run-sheet, then choose **Run local rehearsal**. The Plan is still a Draft; the timeline is inactive.
+2. Choose **Arm rehearsal**. Look for **Lifecycle: armed** and the next Check-in date. Choose **Advance one stage** once to see the reminder. Seeing it does not count as a Check-in.
+3. Choose **Pause rehearsal**. At **Lifecycle: paused** you cannot advance the timeline or Check in. Choose **Resume with fresh interval**. Look for **Lifecycle: armed** again. A full interval starts now, not where you paused.
+4. Choose **Rehearse Check-in**, then **Go back**. No Check-in is recorded. Open **Rehearse Check-in** again and choose **Confirm Check-in**. Under **What this rehearsal changed**, look for one new **Authenticated Check-in recorded** event.
+
+**If you cannot arm:** Choose **Open pending file review** if shown and finish or discard each pending file decision. If the run-sheet reports a problem, choose **Keep Draft** and correct the indicated field in **Envelopes**. For example, restore a missing document title. Return to **Overview**. If **Arm rehearsal** is available, continue at step 2. Otherwise choose **Review rehearsal** or **Review changes** and run the local rehearsal again.
+
+**Stop without resetting:** You can pause again. **Disable rehearsal** ends that Plan permanently after confirmation. Refreshing or confirming **Start fresh rehearsal** clears local work, including edits, files, versions and events. Download any copies you need first; a fresh Draft cannot recover the old session.
+
 ## Build an Envelope
 
 1. Open **Envelopes** and choose a synthetic Envelope.
