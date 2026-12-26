@@ -10,6 +10,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { App } from './App';
 
+const firstRehearsalHint =
+  /To prepare for a Check-in, start with Review rehearsal\./u;
+
 const rehearsalPeers = vi.hoisted(() => ({
   detectionAvailable: true,
   peerActionPending: false,
@@ -73,10 +76,41 @@ describe('Vidha synthetic foundation app', () => {
       screen.getByRole('button', { name: 'Review rehearsal' }),
     ).toBeEnabled();
     expect(screen.getByText('Lifecycle: draft')).toBeVisible();
+    expect(screen.getByText(firstRehearsalHint)).toBeVisible();
     expect(
       screen.getByText('Sam Rivera', { selector: 'strong' }),
     ).toBeVisible();
     expect(screen.getByText('Guardian · synthetic')).toBeVisible();
+  });
+
+  it('opens and cancels the first rehearsal by keyboard without recording it', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(screen.getByText(firstRehearsalHint)).toBeVisible();
+    const review = screen.getByRole('button', { name: 'Review rehearsal' });
+    for (let step = 0; step < 10 && document.activeElement !== review; step++) {
+      await user.tab();
+    }
+    expect(review).toHaveFocus();
+    await user.keyboard('{Enter}');
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Review what this local rehearsal will test',
+    });
+    expect(dialog).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Keep Draft' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(review).toHaveFocus());
+    expect(dialog).not.toBeInTheDocument();
+    expect(screen.getByText(firstRehearsalHint)).toBeVisible();
+    expect(
+      screen.queryByText('Synthetic Plan rehearsed'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Arm rehearsal' }),
+    ).not.toBeInTheDocument();
   });
 
   it('marks accepted document work as navigation-sensitive session state', async () => {
@@ -112,6 +146,7 @@ describe('Vidha synthetic foundation app', () => {
 
     const review = screen.getByRole('button', { name: 'Review rehearsal' });
     await waitFor(() => expect(review).toBeDisabled());
+    expect(screen.queryByText(firstRehearsalHint)).not.toBeInTheDocument();
     expect(
       screen.getByText(/selected file is still being prepared for review/i),
     ).toBeVisible();
@@ -133,6 +168,7 @@ describe('Vidha synthetic foundation app', () => {
       screen.getByRole('status', { name: 'Draft file review hold' }),
     ).toHaveTextContent('1 file review is waiting for a decision.');
     expect(review).toBeDisabled();
+    expect(screen.queryByText(firstRehearsalHint)).not.toBeInTheDocument();
 
     await user.click(
       screen.getByRole('button', { name: 'Open pending file review' }),
@@ -145,6 +181,7 @@ describe('Vidha synthetic foundation app', () => {
     await user.click(screen.getByRole('button', { name: 'Discard' }));
     await user.click(screen.getByRole('button', { name: 'Overview' }));
     await waitFor(() => expect(review).toBeEnabled());
+    expect(screen.getByText(firstRehearsalHint)).toBeVisible();
   }, 15_000);
 
   it('cancels a late file review when the rehearsal becomes terminal', async () => {
@@ -221,6 +258,7 @@ describe('Vidha synthetic foundation app', () => {
       await screen.findByRole('button', { name: 'Arm rehearsal' }),
     ).toBeEnabled();
     expect(screen.getByText('Locally rehearsed')).toBeVisible();
+    expect(screen.queryByText(firstRehearsalHint)).not.toBeInTheDocument();
     expect(screen.getByText('Synthetic Plan rehearsed')).toBeVisible();
   });
 

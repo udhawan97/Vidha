@@ -269,6 +269,9 @@ test('keeps the rehearsal review completion reachable at 375px', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
+  await expect(
+    page.getByText(/To prepare for a Check-in, start with Review rehearsal\./u),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Review rehearsal' }).click();
   const complete = page.getByRole('button', { name: 'Run local rehearsal' });
   await complete.scrollIntoViewIfNeeded();

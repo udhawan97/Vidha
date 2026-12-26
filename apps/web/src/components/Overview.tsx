@@ -223,6 +223,11 @@ export function Overview({
     acceptedRehearsalIdentity !== null &&
     currentRehearsal?.reviewIdentity === acceptedRehearsalIdentity;
   const fileReviewBlocksDraft = fileReviewEnvelopeIds.length > 0;
+  const canStartFirstRehearsal =
+    plan.lifecycle === 'draft' &&
+    !plan.hasRehearsed &&
+    !fileReviewBlocksDraft &&
+    !actionPending;
 
   useEffect(() => {
     if (plan.lifecycle !== 'draft') {
@@ -508,7 +513,12 @@ export function Overview({
           <div>
             <p className="eyebrow">{copy.eyebrow}</p>
             <h1>{copy.title}</h1>
-            <p className="status-explanation">{copy.body}</p>
+            <p className="status-explanation">
+              {copy.body}
+              {canStartFirstRehearsal
+                ? ' To prepare for a Check-in, start with Review rehearsal.'
+                : null}
+            </p>
           </div>
           {isArmed ? (
             <div className="next-date" aria-label="Next Check-in due date">
