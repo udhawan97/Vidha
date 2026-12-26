@@ -83,6 +83,36 @@ describe('Vidha synthetic foundation app', () => {
     expect(screen.getByText('Guardian · synthetic')).toBeVisible();
   });
 
+  it('opens and cancels the first rehearsal by keyboard without recording it', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(screen.getByText(firstRehearsalHint)).toBeVisible();
+    const review = screen.getByRole('button', { name: 'Review rehearsal' });
+    for (let step = 0; step < 10 && document.activeElement !== review; step++) {
+      await user.tab();
+    }
+    expect(review).toHaveFocus();
+    await user.keyboard('{Enter}');
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Review what this local rehearsal will test',
+    });
+    expect(dialog).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Keep Draft' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(review).toHaveFocus());
+    expect(dialog).not.toBeInTheDocument();
+    expect(screen.getByText(firstRehearsalHint)).toBeVisible();
+    expect(
+      screen.queryByText('Synthetic Plan rehearsed'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Arm rehearsal' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('marks accepted document work as navigation-sensitive session state', async () => {
     const user = userEvent.setup();
     render(<App />);
