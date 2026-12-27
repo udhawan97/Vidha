@@ -286,6 +286,87 @@ test('keeps the rehearsal review completion reachable at 375px', async ({
   expect(viewport.scrollWidth).toBeLessThanOrEqual(viewport.clientWidth);
 });
 
+test('keeps first rehearsal keyboard focus clear of the mobile rail', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const cue = page.getByText(
+    /To prepare for a Check-in, start with Review rehearsal\./u,
+  );
+  const review = page.getByRole('button', { name: 'Review rehearsal' });
+  const history = page
+    .getByRole('region', { name: 'What this rehearsal changed' })
+    .getByRole('listitem');
+  await expect(cue).toBeVisible();
+  await expect(review).toBeEnabled();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  const initialHistory = await history.allTextContents();
+
+  for (let step = 0; step < 16; step += 1) {
+    await page.keyboard.press('Tab');
+    if (await review.evaluate((button) => button === document.activeElement)) {
+      break;
+    }
+  }
+
+  const expectVisibleFocus = async () => {
+    await expect(review).toBeFocused();
+    await expect
+      .poll(() =>
+        review.evaluate((button) => {
+          const rail = document.querySelector(
+            'aside[aria-label="Application navigation"]',
+          );
+          if (!rail) return false;
+          const nav = rail.getBoundingClientRect();
+          const box = button.getBoundingClientRect();
+          const style = getComputedStyle(button);
+          const width = parseFloat(style.outlineWidth);
+          const edge = Math.max(0, width + parseFloat(style.outlineOffset));
+          const left = box.left - edge;
+          const right = box.right + edge;
+          const top = box.top - edge;
+          const bottom = box.bottom + edge;
+          return (
+            button.matches(':focus-visible') &&
+            style.outlineStyle !== 'none' &&
+            style.outlineColor !== 'rgba(0, 0, 0, 0)' &&
+            width > 0 &&
+            nav.width > 0 &&
+            nav.height > 0 &&
+            left >= 0 &&
+            right <= window.innerWidth &&
+            top >= 0 &&
+            bottom <= window.innerHeight &&
+            (bottom <= nav.top ||
+              top >= nav.bottom ||
+              right <= nav.left ||
+              left >= nav.right)
+          );
+        }),
+      )
+      .toBe(true);
+  };
+
+  await expectVisibleFocus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', {
+    name: 'Review what this local rehearsal will test',
+  });
+  await expect(dialog).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expectVisibleFocus();
+  await expect(cue).toBeVisible();
+  await expect(page.getByText('Lifecycle: draft')).toBeVisible();
+  await expect(history).toHaveText(initialHistory);
+  await expect(page.getByRole('button', { name: 'Arm rehearsal' })).toHaveCount(
+    0,
+  );
+});
+
 test('imports and edits Markdown only inside the temporary session', async ({
   page,
 }) => {
