@@ -478,36 +478,38 @@ export function App() {
       </aside>
 
       <div className="app-surface">
-        <header className="topbar">
-          <div className="build-label-wrap">
-            <span
-              aria-label={`Pre-alpha prototype with synthetic data. Build ${currentBuildIdentity}`}
-              className="build-label"
-            >
-              Pre-alpha prototype · synthetic data · Build {currentBuildLabel}
-            </span>
-            <span className="topbar-motto">
-              Brief the handoff. Rehearse the relay.
-            </span>
-          </div>
-          <div className="owner-chip" aria-label="Synthetic Owner profile">
-            <span>DO</span>
-            <div>
-              <strong>Demo Owner</strong>
-              <small>Rehearsal only</small>
+        <div className="app-header">
+          <header className="topbar">
+            <div className="build-label-wrap">
+              <span
+                aria-label={`Pre-alpha prototype with synthetic data. Build ${currentBuildIdentity}`}
+                className="build-label"
+              >
+                Pre-alpha prototype · synthetic data · Build {currentBuildLabel}
+              </span>
+              <span className="topbar-motto">
+                Brief the handoff. Rehearse the relay.
+              </span>
             </div>
-          </div>
-        </header>
+            <div className="owner-chip" aria-label="Synthetic Owner profile">
+              <span>DO</span>
+              <div>
+                <strong>Demo Owner</strong>
+                <small>Rehearsal only</small>
+              </div>
+            </div>
+          </header>
 
-        <UpdateNotice
-          actionPending={pendingAction !== null}
-          buildIdentity={currentBuildIdentity}
-          fileReviewPending={fileReviewState.busy}
-          hasSessionWork={hasSessionWork}
-          onReviewEnvelope={openEnvelope}
-          otherTabBlocksUpdate={otherTabBlocksDestructiveAction}
-          sessionLossReview={sessionLossReview}
-        />
+          <UpdateNotice
+            actionPending={pendingAction !== null}
+            buildIdentity={currentBuildIdentity}
+            fileReviewPending={fileReviewState.busy}
+            hasSessionWork={hasSessionWork}
+            onReviewEnvelope={openEnvelope}
+            otherTabBlocksUpdate={otherTabBlocksDestructiveAction}
+            sessionLossReview={sessionLossReview}
+          />
+        </div>
         <RehearsalPeerNotice {...rehearsalPeers} />
 
         <main id="main-content">

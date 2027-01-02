@@ -209,12 +209,19 @@ h2 {
   min-width: 0;
 }
 
+/* The first offline notice can arrive while a control is being pressed. */
+.app-header {
+  display: flex;
+  min-height: 6.5rem;
+  flex-direction: column;
+}
+
 .topbar {
   display: flex;
-  min-height: 80px;
+  flex: 1;
   align-items: center;
   justify-content: space-between;
-  padding: 14px clamp(20px, 4vw, 64px);
+  padding: 4px clamp(24px, 3vw, 48px);
   border-bottom: 1px solid var(--line);
   background: color-mix(in srgb, var(--canvas) 92%, transparent);
 }
@@ -2238,8 +2245,6 @@ h2 {
   font-size: 0.61rem;
 }
 .topbar {
-  min-height: 76px;
-  padding: 12px clamp(24px, 3vw, 48px);
   background: var(--paper);
 }
 .build-label-wrap {
@@ -2950,8 +2955,7 @@ h2 {
   }
 
   .topbar {
-    min-height: 66px;
-    padding: 10px 18px;
+    padding-inline: 18px;
   }
 
   .topbar-motto,
