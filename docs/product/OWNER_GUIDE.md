@@ -17,7 +17,7 @@ Vidha is a contingency relay for one adult Owner. It keeps each handoff in a rec
 Start in **Overview** with the two demo Envelopes and a new Draft. Use one tab and only the supplied synthetic data. Authentication is simulated. Nothing is sent.
 
 1. Choose **Review rehearsal**. Check the Recipients, timeline and test notice on the run-sheet, then choose **Run local rehearsal**. The Plan is still a Draft; the timeline is inactive.
-2. Choose **Arm rehearsal**. Look for **Lifecycle: armed** and the next Check-in date. Choose **Advance one stage** once to see the reminder. Seeing it does not count as a Check-in.
+2. Choose **Arm rehearsal**. Look for **Lifecycle: armed** and the next Check-in date. **Interval start** shows when the current interval began. Arming and resuming do not record a Check-in. Choose **Advance one stage** once to see the reminder. Seeing it does not count as a Check-in.
 3. Choose **Pause rehearsal**. At **Lifecycle: paused** you cannot advance the timeline or Check in. Choose **Resume with fresh interval**. Look for **Lifecycle: armed** again. A full interval starts now, not where you paused.
 4. Choose **Rehearse Check-in**, then **Go back**. No Check-in is recorded. Open **Rehearse Check-in** again and choose **Confirm Check-in**. Under **What this rehearsal changed**, look for one new **Authenticated Check-in recorded** event.
 

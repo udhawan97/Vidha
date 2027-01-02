@@ -26,7 +26,7 @@ export function ContinuityLine({ cycle }: ContinuityLineProps) {
   const progress = (currentIndex / (stageOrder.length - 1)) * 100;
   const courierPosition = 12.5 + progress * 0.75;
   const points = [
-    { label: 'Checked in', date: cycle.startedAt },
+    { label: 'Interval start', date: cycle.startedAt },
     { label: 'Reminder', date: cycle.reminderAt },
     { label: 'Due', date: cycle.dueAt },
     { label: 'Concern', date: cycle.concernAt },
