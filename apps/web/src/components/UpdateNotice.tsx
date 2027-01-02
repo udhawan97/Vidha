@@ -466,7 +466,11 @@ export function UpdateNotice({
       <aside
         aria-label="Application update status"
         aria-live="polite"
-        className="update-notice"
+        className={
+          needRefresh || updateReceipt || updateIssue
+            ? 'update-notice'
+            : 'update-notice is-offline'
+        }
       >
         <div>
           {needRefresh || offlineReady ? (

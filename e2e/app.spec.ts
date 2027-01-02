@@ -269,6 +269,9 @@ test('keeps the rehearsal review completion reachable at 375px', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
+  await expect(
+    page.getByText(/To prepare for a Check-in, start with Review rehearsal\./u),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Review rehearsal' }).click();
   const complete = page.getByRole('button', { name: 'Run local rehearsal' });
   await complete.scrollIntoViewIfNeeded();
@@ -281,6 +284,121 @@ test('keeps the rehearsal review completion reachable at 375px', async ({
   expect(completeBox).not.toBeNull();
   expect(completeBox!.y + completeBox!.height).toBeLessThanOrEqual(812);
   expect(viewport.scrollWidth).toBeLessThanOrEqual(viewport.clientWidth);
+});
+
+test('keeps first rehearsal visible above the mobile rail with offline status', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const cue = page.getByText(
+    /To prepare for a Check-in, start with Review rehearsal\./u,
+  );
+  const review = page.getByRole('button', { name: 'Review rehearsal' });
+  const history = page
+    .getByRole('region', { name: 'What this rehearsal changed' })
+    .getByRole('listitem');
+  await expect(cue).toBeVisible();
+  await expect(review).toBeEnabled();
+  const status = page.getByLabel('Application update status');
+  await expect(status.getByText('Ready offline.')).toBeVisible();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  const initialHistory = await history.allTextContents();
+
+  const expectUncovered = async () => {
+    expect(await page.evaluate(() => [scrollX, scrollY])).toEqual([0, 0]);
+    for (const target of [cue, review]) {
+      await expect(target).toBeInViewport({ ratio: 1 });
+      expect(
+        await target.evaluate((element) => {
+          const box = element.getBoundingClientRect();
+          return [0.15, 0.5, 0.85].every((fraction) =>
+            element.contains(
+              document.elementFromPoint(
+                box.left + box.width * fraction,
+                box.top + box.height / 2,
+              ),
+            ),
+          );
+        }),
+      ).toBe(true);
+    }
+  };
+  await expectUncovered();
+
+  for (let step = 0; step < 16; step += 1) {
+    await page.keyboard.press('Tab');
+    if (await review.evaluate((button) => button === document.activeElement)) {
+      break;
+    }
+  }
+
+  const expectVisibleFocus = async () => {
+    await expect(review).toBeFocused();
+    await expect
+      .poll(() =>
+        review.evaluate((button) => {
+          const rail = document.querySelector(
+            'aside[aria-label="Application navigation"]',
+          );
+          const notice = document.querySelector(
+            'aside[aria-label="Application update status"]',
+          );
+          if (!rail || !notice) return false;
+          const box = button.getBoundingClientRect();
+          const style = getComputedStyle(button);
+          const width = parseFloat(style.outlineWidth);
+          const edge = Math.max(0, width + parseFloat(style.outlineOffset));
+          const left = box.left - edge;
+          const right = box.right + edge;
+          const top = box.top - edge;
+          const bottom = box.bottom + edge;
+          return (
+            button.matches(':focus-visible') &&
+            style.outlineStyle !== 'none' &&
+            style.outlineColor !== 'rgba(0, 0, 0, 0)' &&
+            width > 0 &&
+            left >= 0 &&
+            right <= window.innerWidth &&
+            top >= 0 &&
+            bottom <= window.innerHeight &&
+            [rail, notice].every((element) => {
+              const bounds = element.getBoundingClientRect();
+              return (
+                bounds.width > 0 &&
+                bounds.height > 0 &&
+                (bottom <= bounds.top ||
+                  top >= bounds.bottom ||
+                  right <= bounds.left ||
+                  left >= bounds.right)
+              );
+            })
+          );
+        }),
+      )
+      .toBe(true);
+  };
+
+  await expectVisibleFocus();
+  await expectUncovered();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', {
+    name: 'Review what this local rehearsal will test',
+  });
+  await expect(dialog).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expectVisibleFocus();
+  await expectUncovered();
+  await status.getByRole('button', { name: 'Dismiss update notice' }).click();
+  await expect(status).toHaveCount(0);
+  await expectUncovered();
+  await expect(page.getByText('Lifecycle: draft')).toBeVisible();
+  await expect(history).toHaveText(initialHistory);
+  await expect(page.getByRole('button', { name: 'Arm rehearsal' })).toHaveCount(
+    0,
+  );
 });
 
 test('imports and edits Markdown only inside the temporary session', async ({
