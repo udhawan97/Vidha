@@ -499,6 +499,15 @@ export function App() {
           </div>
         </header>
 
+        <UpdateNotice
+          actionPending={pendingAction !== null}
+          buildIdentity={currentBuildIdentity}
+          fileReviewPending={fileReviewState.busy}
+          hasSessionWork={hasSessionWork}
+          onReviewEnvelope={openEnvelope}
+          otherTabBlocksUpdate={otherTabBlocksDestructiveAction}
+          sessionLossReview={sessionLossReview}
+        />
         <RehearsalPeerNotice {...rehearsalPeers} />
 
         <main id="main-content">
@@ -547,15 +556,6 @@ export function App() {
       <p className="visually-hidden" aria-live="polite">
         {announcement}
       </p>
-      <UpdateNotice
-        actionPending={pendingAction !== null}
-        buildIdentity={currentBuildIdentity}
-        fileReviewPending={fileReviewState.busy}
-        hasSessionWork={hasSessionWork}
-        onReviewEnvelope={openEnvelope}
-        otherTabBlocksUpdate={otherTabBlocksDestructiveAction}
-        sessionLossReview={sessionLossReview}
-      />
     </div>
   );
 }

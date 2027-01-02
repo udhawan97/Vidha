@@ -2060,6 +2060,20 @@ h2 {
   box-shadow: 0 20px 60px rgb(10 33 36 / 24%);
 }
 
+.update-notice.is-offline {
+  position: static;
+  width: auto;
+  padding: 2px 16px;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: var(--mist-soft);
+  box-shadow: none;
+}
+
+.update-notice.is-offline p {
+  margin-top: 0;
+}
+
 .update-notice strong {
   font-size: 0.78rem;
 }
@@ -3190,6 +3204,9 @@ h2 {
 }
 
 @media (max-width: 760px) {
+  html {
+    scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
   .app-rail {
     border-top: 1px solid #435473;
     height: calc(68px + env(safe-area-inset-bottom));
@@ -3229,7 +3246,7 @@ h2 {
     max-width: none;
   }
   .status-heading {
-    padding-top: 164px;
+    padding-top: 100px;
   }
   .courier-scene {
     width: 210px;
@@ -3237,7 +3254,8 @@ h2 {
     top: 6px;
     left: 50%;
     right: auto;
-    transform: translateX(-50%);
+    transform-origin: top center;
+    transform: translateX(-50%) scale(0.6);
   }
   .courier-scene-icon {
     width: 120px;
