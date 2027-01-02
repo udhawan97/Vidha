@@ -2210,7 +2210,6 @@ h2 {
   font-size: 0.76rem;
   grid-template-columns: 22px minmax(0, 1fr);
   justify-items: start;
-  transition: background-color 160ms ease;
 }
 .nav-glyph {
   display: grid;
