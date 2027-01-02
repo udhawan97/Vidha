@@ -311,6 +311,25 @@ describe('Vidha synthetic foundation app', () => {
     expect(
       screen.queryByRole('button', { name: 'Arm rehearsal' }),
     ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Review changes' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Run local rehearsal' }),
+    );
+    expect(
+      await screen.findByRole('button', { name: 'Arm rehearsal' }),
+    ).toBeEnabled();
+    expect(screen.getByText('Locally rehearsed')).toBeVisible();
+  });
+
+  it('never requests a review of a Disabled Plan that was not rehearsed', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Disable rehearsal' }));
+    await user.click(screen.getByRole('button', { name: 'Confirm disable' }));
+    expect(await screen.findByText('Lifecycle: disabled')).toBeVisible();
+    expect(screen.getByText('No rehearsal recorded')).toBeVisible();
+    expect(screen.queryByText('Review required')).not.toBeInTheDocument();
   });
 
   it('shows document blockers and keeps rehearsal completion disabled', async () => {
@@ -783,6 +802,7 @@ describe('Vidha synthetic foundation app', () => {
 
     await user.click(screen.getByRole('button', { name: 'Pause rehearsal' }));
     expect(await screen.findByText('Lifecycle: paused')).toBeVisible();
+    expect(screen.getByText('Draft rehearsal recorded')).toBeVisible();
     expect(
       screen.getByRole('button', { name: 'Timeline is not armed' }),
     ).toBeDisabled();
@@ -791,6 +811,7 @@ describe('Vidha synthetic foundation app', () => {
       screen.getByRole('button', { name: 'Resume with fresh interval' }),
     );
     expect(await screen.findByText('Lifecycle: armed')).toBeVisible();
+    expect(screen.getByText('Draft rehearsal recorded')).toBeVisible();
 
     for (let stage = 0; stage < 3; stage += 1) {
       await user.click(
@@ -805,6 +826,7 @@ describe('Vidha synthetic foundation app', () => {
     ).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Confirm disable' }));
     expect(await screen.findByText('Lifecycle: disabled')).toBeVisible();
+    expect(screen.getByText('Draft rehearsal recorded')).toBeVisible();
     expect(
       screen.getByRole('heading', { name: 'This rehearsal has ended.' }),
     ).toBeVisible();

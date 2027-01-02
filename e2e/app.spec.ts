@@ -186,6 +186,33 @@ test('reviews the bounded Draft run-sheet and invalidates it after an edit', asy
   );
 });
 
+for (const lifecycle of ['armed', 'paused']) {
+  test(`keeps the Draft rehearsal historical after an edit while ${lifecycle}`, async ({
+    page,
+  }) => {
+    await armDemo(page);
+    if (lifecycle === 'paused') {
+      await page.getByRole('button', { name: 'Pause rehearsal' }).click();
+    }
+    const state = page.getByText(`Lifecycle: ${lifecycle}`);
+    await expect(state).toBeVisible();
+    const history = page
+      .getByRole('region', { name: 'What this rehearsal changed' })
+      .getByRole('listitem');
+    const initialHistory = await history.allTextContents();
+
+    const title = `Edited while ${lifecycle}`;
+    await page.getByRole('button', { name: 'Envelopes' }).click();
+    await page.getByLabel('Document title').fill(title);
+    await page.getByRole('button', { name: 'Overview', exact: true }).click();
+    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+    await expect(state).toBeVisible();
+    await expect(history).toHaveText(initialHistory);
+    await expect(page.getByText('Locally rehearsed')).toHaveCount(0);
+    await expect(page.getByText('Draft rehearsal recorded')).toBeVisible();
+  });
+}
+
 test('invalidates an accepted review when an Attachment is added or removed', async ({
   page,
 }) => {
