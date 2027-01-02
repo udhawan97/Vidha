@@ -522,6 +522,57 @@ test('keeps a delayed import with the Envelope that initiated it', async ({
   );
 });
 
+test('distinguishes interval starts from recorded Check-ins', async ({
+  page,
+}) => {
+  await armDemo(page);
+  const timeline = page.getByLabel(/Current timeline stage:/u);
+  const start = timeline.getByText('Interval start', { exact: true });
+  const checkIns = page.getByText('Authenticated Check-in recorded', {
+    exact: true,
+  });
+  const dates = () =>
+    timeline
+      .locator('time')
+      .evaluateAll((times) =>
+        times.map((time) => Date.parse(time.getAttribute('datetime') ?? '')),
+      );
+  await expect(start).toBeVisible();
+  await expect(checkIns).toHaveCount(0);
+  const initial = await dates();
+  await page.getByRole('button', { name: 'Advance one stage' }).click();
+  await expect(
+    page.getByLabel('Current timeline stage: reminder'),
+  ).toBeVisible();
+  await expect(start).toBeVisible();
+  expect(await dates()).toEqual(initial);
+  await expect(checkIns).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Pause rehearsal' }).click();
+  await expect(timeline).toHaveCount(0);
+  await page
+    .getByRole('button', { name: 'Resume with fresh interval' })
+    .click();
+  await expect(start).toBeVisible();
+  await expect(checkIns).toHaveCount(0);
+  const resumed = await dates();
+  expect(resumed[0]).toBe(initial[1]);
+  expect(resumed[2]).toBe(Number(resumed[0]) + 30 * 86_400_000);
+
+  const rehearse = page.getByRole('button', { name: 'Rehearse Check-in' });
+  await rehearse.click();
+  await page.getByRole('button', { name: 'Go back' }).click();
+  await expect(checkIns).toHaveCount(0);
+  expect(await dates()).toEqual(resumed);
+
+  // The simulated clock is still at Reminder, so confirmation shares the Resume time.
+  await rehearse.click();
+  await page.getByRole('button', { name: 'Confirm Check-in' }).click();
+  await expect(checkIns).toHaveCount(1);
+  await expect(start).toBeVisible();
+  expect(await dates()).toEqual(resumed);
+});
+
 test('rehearses explicit Plan pause, fresh resume, and terminal disable', async ({
   page,
 }) => {
