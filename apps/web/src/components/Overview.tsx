@@ -219,9 +219,23 @@ export function Overview({
     : lifecycleCopy[plan.lifecycle];
   const canAdvance = isArmed && plan.cycle.stage !== 'concern';
   const rehearsalIsCurrent =
+    plan.lifecycle === 'draft' &&
     plan.hasRehearsed &&
     acceptedRehearsalIdentity !== null &&
     currentRehearsal?.reviewIdentity === acceptedRehearsalIdentity;
+  const rehearsalBadge =
+    plan.lifecycle !== 'draft'
+      ? {
+          label: plan.hasRehearsed
+            ? 'Draft rehearsal recorded'
+            : 'No rehearsal recorded',
+          tone: '',
+        }
+      : rehearsalIsCurrent
+        ? { label: 'Locally rehearsed', tone: 'is-reviewed' }
+        : currentRehearsal?.canComplete === false
+          ? { label: 'Needs attention', tone: 'needs-attention' }
+          : { label: 'Review required', tone: '' };
   const fileReviewBlocksDraft = fileReviewEnvelopeIds.length > 0;
   const canStartFirstRehearsal =
     plan.lifecycle === 'draft' &&
@@ -582,20 +596,8 @@ export function Overview({
               <p className="eyebrow">Prepared handoffs</p>
               <h2 id="prepared-title">Two demo Envelopes</h2>
             </div>
-            <span
-              className={`readiness-mark ${
-                rehearsalIsCurrent
-                  ? 'is-reviewed'
-                  : currentRehearsal?.canComplete === false
-                    ? 'needs-attention'
-                    : ''
-              }`}
-            >
-              {rehearsalIsCurrent
-                ? 'Locally rehearsed'
-                : currentRehearsal?.canComplete === false
-                  ? 'Needs attention'
-                  : 'Review required'}
+            <span className={`readiness-mark ${rehearsalBadge.tone}`}>
+              {rehearsalBadge.label}
             </span>
           </div>
           <div className="envelope-rows">

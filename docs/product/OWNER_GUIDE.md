@@ -21,6 +21,8 @@ Start in **Overview** with the two demo Envelopes and a new Draft. Use one tab a
 3. Choose **Pause rehearsal**. At **Lifecycle: paused** you cannot advance the timeline or Check in. Choose **Resume with fresh interval**. Look for **Lifecycle: armed** again. A full interval starts now, not where you paused.
 4. Choose **Rehearse Check-in**, then **Go back**. No Check-in is recorded. Open **Rehearse Check-in** again and choose **Confirm Check-in**. Under **What this rehearsal changed**, look for one new **Authenticated Check-in recorded** event.
 
+Under **Prepared handoffs**, **Locally rehearsed** applies to the current Draft. After arming, **Draft rehearsal recorded** refers to that earlier review. Later edits are outside its scope.
+
 **If you cannot arm:** Choose **Open pending file review** if shown and finish or discard each pending file decision. If the run-sheet reports a problem, choose **Keep Draft** and correct the indicated field in **Envelopes**. For example, restore a missing document title. Return to **Overview**. If **Arm rehearsal** is available, continue at step 2. Otherwise choose **Review rehearsal** or **Review changes** and run the local rehearsal again.
 
 **Stop without resetting:** You can pause again. **Disable rehearsal** ends that Plan permanently after confirmation. Refreshing or confirming **Start fresh rehearsal** clears local work, including edits, files, versions and events. Download any copies you need first; a fresh Draft cannot recover the old session.
